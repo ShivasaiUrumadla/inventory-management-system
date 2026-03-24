@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block page_title %}Order Details #{{ order.id }}{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header py-4 bg-white border-0 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-list me-2"></i>Items Included</h6>
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold">{{ order.items.count() }} items</span>
+            </div>
+            <div class="card-body px-4 pt-0">
+                <div class="table-responsive">
+                    <table class="table table-custom text-nowrap">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="rounded-start">Product</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th class="text-end rounded-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ item.product.name }}</td>
+                                <td>${{ "%.2f"|format(item.price) }}</td>
+                                <td><span class="badge bg-light text-dark border px-3 py-2 fw-bold fs-6">{{ item.quantity }}</span></td>
+                                <td class="text-end fw-bold text-primary">${{ "%.2f"|format(item.price * item.quantity) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="bg-light rounded">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold text-uppercase rounded-start py-4 text-secondary">Grand Total:</td>
+                                <td class="text-end fw-bold text-dark fs-4 rounded-end py-4">${{ "%.2f"|format(order.total_amount) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header py-4 bg-white border-0">
+                <h6 class="m-0 fw-bold text-dark"><i class="fas fa-info-circle me-2"></i>Order Information</h6>
+            </div>
+            <div class="card-body px-4 pt-0">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-light">
+                        <span class="text-muted fw-bold small text-uppercase">Order Date</span>
+                        <span class="fw-medium text-dark">{{ order.date.strftime('%B %d, %Y') }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-light">
+                        <span class="text-muted fw-bold small text-uppercase">Time</span>
+                        <span class="fw-medium text-dark">{{ order.date.strftime('%I:%M %p') }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-light">
+                        <span class="text-muted fw-bold small text-uppercase">Processed By</span>
+                        <span class="fw-medium text-primary"><i class="fas fa-user-circle me-1"></i> {{ order.user.username if order.user else 'System' }}</span>
+                    </li>
+                    <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center border-0">
+                        <span class="text-muted fw-bold small text-uppercase">Current Status</span>
+                        {% if order.status == 'Completed' %}
+                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill fw-bold">Completed</span>
+                        {% elif order.status == 'Pending' %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill fw-bold">Pending</span>
+                        {% else %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill fw-bold">Cancelled</span>
+                        {% endif %}
+                    </li>
+                </ul>
+                
+                <hr class="bg-light my-4">
+                
+                <h6 class="fw-bold text-dark mb-3">Update Status</h6>
+                <form action="{{ url_for('orders.update_status', id=order.id) }}" method="POST">
+                    <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden">
+                        <select name="status" class="form-select border-0 bg-light fw-medium ps-4">
+                            <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                            <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary fw-bold px-4">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="d-grid">
+            <a href="{{ url_for('orders.index') }}" class="btn btn-light btn-lg fw-bold text-secondary shadow-sm fade-hover"><i class="fas fa-arrow-left me-2"></i> Back to Orders</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

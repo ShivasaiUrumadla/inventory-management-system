@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block page_title %}Suppliers Management{% endblock %}
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header py-4 bg-white border-0 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-primary">All Suppliers</h6>
+        <a href="{{ url_for('suppliers.add') }}" class="btn btn-primary btn-sm fw-bold shadow-sm">
+            <i class="fas fa-plus me-1"></i> Add Supplier
+        </a>
+    </div>
+    <div class="card-body px-4 pt-0">
+        <div class="table-responsive">
+            <table class="table table-custom text-nowrap">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="rounded-start">ID</th>
+                        <th>Name</th>
+                        <th>Contact info</th>
+                        <th>Products Supplied</th>
+                        <th class="text-end rounded-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for supplier in suppliers %}
+                    <tr>
+                        <td class="fw-bold">#{{ supplier.id }}</td>
+                        <td class="fw-bold text-dark">{{ supplier.name }}</td>
+                        <td>
+                            <div class="mb-1"><i class="fas fa-phone small text-muted me-2 w-15"></i>{{ supplier.phone or 'N/A' }}</div>
+                            <div><i class="fas fa-envelope small text-muted me-2 w-15"></i>{{ supplier.email or 'N/A' }}</div>
+                        </td>
+                        <td><span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill fw-bold">{{ supplier.products.count() }} products</span></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('suppliers.edit', id=supplier.id) }}" class="btn btn-sm btn-light text-primary shadow-sm me-1"><i class="fas fa-edit"></i> Edit</a>
+                            <form action="{{ url_for('suppliers.delete', id=supplier.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this supplier?');">
+                                <button type="submit" class="btn btn-sm btn-light text-danger shadow-sm"><i class="fas fa-trash"></i> Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-5"><i class="fas fa-truck fa-2x mb-3 opacity-25 d-block"></i>No suppliers found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

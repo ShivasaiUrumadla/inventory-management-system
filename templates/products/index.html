@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block page_title %}Products Management{% endblock %}
+{% block content %}
+<div class="card shadow-sm border-0">
+    <div class="card-header py-4 bg-white border-0 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 fw-bold text-primary">All Products</h6>
+        <a href="{{ url_for('products.add') }}" class="btn btn-primary btn-sm fw-bold shadow-sm">
+            <i class="fas fa-plus me-1"></i> Add Product
+        </a>
+    </div>
+    <div class="card-body px-4 pt-0">
+        <div class="table-responsive">
+            <table class="table table-custom text-nowrap align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="rounded-start">Product</th>
+                        <th>Category</th>
+                        <th>Supplier</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th class="text-end rounded-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">{{ product.name }}</div>
+                            <div class="small text-muted">ID: #{{ product.id }}</div>
+                        </td>
+                        <td><span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill fw-bold">{{ product.category.name }}</span></td>
+                        <td class="text-muted">{{ product.supplier.name }}</td>
+                        <td class="fw-bold text-dark">${{ "%.2f"|format(product.price) }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if product.quantity <= product.min_stock_level %}
+                                    <span class="badge bg-danger px-3 py-2 rounded-pill me-2 fw-bold" data-bs-toggle="tooltip" title="Low Stock!">{{ product.quantity }}</span>
+                                {% else %}
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill me-2 fw-bold">{{ product.quantity }}</span>
+                                {% endif %}
+                                <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle ms-1" style="width: 28px; height: 28px; padding: 0;" data-bs-toggle="modal" data-bs-target="#stockModal{{ product.id }}">
+                                    <i class="fas fa-plus-minus" style="font-size: 10px;"></i>
+                                </button>
+                            </div>
+
+                            <!-- Stock Adjustment Modal -->
+                            <div class="modal fade" id="stockModal{{ product.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+                                        <div class="modal-header border-0 pb-0 pt-4 px-4">
+                                            <h5 class="modal-title fw-bold text-dark">Adjust Stock: {{ product.name }}</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body pb-5 px-4">
+                                            <p class="text-muted small mb-4">Current Stock Level: <span class="fw-bold text-primary fs-5 ms-1">{{ product.quantity }}</span></p>
+                                            <form action="{{ url_for('products.adjust_stock', id=product.id) }}" method="POST">
+                                                <div class="mb-4">
+                                                    <label class="form-label small fw-bold text-uppercase text-muted">Quantity to Adjust</label>
+                                                    <input type="number" class="form-control form-control-lg bg-light border-0" name="adjustment" min="1" required placeholder="0">
+                                                </div>
+                                                <div class="d-flex gap-2 mt-4">
+                                                    <button type="submit" name="action" value="decrease" class="btn btn-danger w-50 fw-bold py-2"><i class="fas fa-minus me-1"></i> Reduce Stock</button>
+                                                    <button type="submit" name="action" value="increase" class="btn btn-success w-50 fw-bold py-2"><i class="fas fa-plus me-1"></i> Add Stock</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('products.edit', id=product.id) }}" class="btn btn-sm btn-light text-primary shadow-sm me-1"><i class="fas fa-edit"></i> Edit</a>
+                            <form action="{{ url_for('products.delete', id=product.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this product?');">
+                                <button type="submit" class="btn btn-sm btn-light text-danger shadow-sm"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-5"><i class="fas fa-box-open fa-3x mb-3 opacity-25 d-block"></i><p>No products found in inventory.</p></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block page_title %}Add Category{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('categories.add') }}">
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Category Name</label>
+                        <input type="text" class="form-control form-control-lg bg-light border-0" name="name" required placeholder="e.g. Electronics">
+                    </div>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm"><i class="fas fa-save me-1"></i> Save Category</button>
+                    <a href="{{ url_for('categories.index') }}" class="btn btn-light px-4 ms-2 fw-medium text-muted">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

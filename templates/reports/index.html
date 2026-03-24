@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block page_title %}Analytics & Reports{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="card shadow-sm border-0 p-2">
+            <div class="card-header py-4 bg-white border-0">
+                <h5 class="m-0 fw-bold text-dark"><i class="fas fa-chart-line me-2 text-primary"></i>Sales Revenue Over Time</h5>
+                <p class="text-muted small mt-2 mb-0">Daily sales revenue representation for the current active period.</p>
+            </div>
+            <div class="card-body">
+                <div class="chart-area" style="height: 450px; position: relative;">
+                    <canvas id="mainSalesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    fetch("{{ url_for('reports.sales_data') }}")
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('mainSalesChart').getContext('2d');
+            
+            // Gradient fill
+            let gradient = ctx.createLinearGradient(0, 0, 0, 450);
+            gradient.addColorStop(0, 'rgba(67, 97, 238, 0.8)');
+            gradient.addColorStop(1, 'rgba(76, 201, 240, 0.2)');
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Gross Sales ($)',
+                        data: data.data,
+                        backgroundColor: gradient,
+                        borderColor: 'transparent',
+                        borderWidth: 0,
+                        borderRadius: 8,
+                        hoverBackgroundColor: '#3f37c9'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#2b2d42',
+                            titleFont: { family: 'Inter', size: 14, weight: 'bold' },
+                            bodyFont: { family: 'Inter', size: 15, weight: 'bold' },
+                            padding: 16,
+                            cornerRadius: 10,
+                            displayColors: false,
+                            callbacks: {
+                                label: function(context) { return '$' + context.parsed.y.toLocaleString('en-US', {minimumFractionDigits: 2}); }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            grid: { display: false, drawBorder: false },
+                            ticks: { font: { family: 'Inter', weight: '500' }, color: '#a0aec0' }
+                        },
+                        y: { 
+                            grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+                            beginAtZero: true,
+                            ticks: { 
+                                font: { family: 'Inter', weight: '500' }, 
+                                color: '#a0aec0',
+                                padding: 15,
+                                callback: function(value) { return '$' + value; }
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(err => console.log('Error fetching chart data: ', err));
+});
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block page_title %}Create New Order{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-xl-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" action="{{ url_for('orders.add') }}">
+                    <div class="d-flex align-items-center mb-4 border-bottom pb-3">
+                        <i class="fas fa-shopping-basket fa-2x text-primary me-3 opacity-50"></i>
+                        <h5 class="fw-bold text-dark mb-0">Order Items</h5>
+                    </div>
+                    
+                    <div id="orderItems">
+                        <div class="row mb-3 order-item-row bg-light rounded pt-3 pb-2 px-1 mx-0 align-items-end shadow-sm border border-light">
+                            <div class="col-md-7 mb-3">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Select Product</label>
+                                <select class="form-select form-select-lg bg-white border-0 fw-medium" name="product_id[]" required>
+                                    <option value="">Choose a product...</option>
+                                    {% for product in products %}
+                                    <option value="{{ product.id }}">{{ product.name }} (${{ "%.2f"|format(product.price) }} - {{ product.quantity }} in stock)</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label fw-bold text-muted small text-uppercase">Quantity</label>
+                                <input type="number" class="form-control form-control-lg bg-white border-0 fw-bold text-primary" name="quantity[]" min="1" value="1" required>
+                            </div>
+                            <div class="col-md-2 mb-3 text-end d-flex align-items-center justify-content-end h-100 pb-1">
+                                <button type="button" class="btn btn-light text-danger btn-remove-item d-none shadow-sm"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn btn-outline-primary fw-bold mt-2 shadow-sm rounded-pill px-4" id="addItemBtn">
+                        <i class="fas fa-plus me-1"></i> Add Another Item
+                    </button>
+                    
+                    <hr class="my-5 bg-light">
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <a href="{{ url_for('orders.index') }}" class="btn btn-light btn-lg px-4 fw-medium text-muted">Cancel</a>
+                        <button type="submit" class="btn btn-success btn-lg px-5 fw-bold shadow-sm" style="background: linear-gradient(135deg, #4cc9f0, #4361ee); border: none;"><i class="fas fa-check-circle me-2"></i> Confirm Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const addItemBtn = document.getElementById('addItemBtn');
+    const orderItemsDiv = document.getElementById('orderItems');
+    
+    addItemBtn.addEventListener('click', function() {
+        const firstRow = orderItemsDiv.querySelector('.order-item-row');
+        const newRow = firstRow.cloneNode(true);
+        
+        // Clear select and input
+        newRow.querySelector('select').selectedIndex = 0;
+        newRow.querySelector('input').value = 1;
+        
+        // Show remove button
+        newRow.querySelector('.btn-remove-item').classList.remove('d-none');
+        
+        orderItemsDiv.appendChild(newRow);
+    });
+    
+    orderItemsDiv.addEventListener('click', function(e) {
+        if (e.target.closest('.btn-remove-item')) {
+            const row = e.target.closest('.order-item-row');
+            if (orderItemsDiv.querySelectorAll('.order-item-row').length > 1) {
+                row.remove();
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

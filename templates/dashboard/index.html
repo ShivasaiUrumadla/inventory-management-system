@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Stat Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card h-100 py-3" style="border-left: 5px solid var(--primary-color);">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2 text-center">
+                        <div class="text-xs fw-bold text-primary text-uppercase mb-1">Total Products</div>
+                        <div class="h2 mb-0 fw-bold text-dark">{{ total_products }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-box-open fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card h-100 py-3" style="border-left: 5px solid var(--success-color);">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2 text-center">
+                        <div class="text-xs fw-bold text-success text-uppercase mb-1">Categories</div>
+                        <div class="h2 mb-0 fw-bold text-dark">{{ total_categories }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-tags fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card h-100 py-3" style="border-left: 5px solid var(--warning-color);">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2 text-center">
+                        <div class="text-xs fw-bold text-warning text-uppercase mb-1">Suppliers</div>
+                        <div class="h2 mb-0 fw-bold text-dark">{{ total_suppliers }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-truck fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card h-100 py-3" style="border-left: 5px solid var(--danger-color);">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col mr-2 text-center">
+                        <div class="text-xs fw-bold text-danger text-uppercase mb-1">Low Stock Alerts</div>
+                        <div class="h2 mb-0 fw-bold text-dark">{{ low_stock_count }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <div class="bg-danger bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Chart -->
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow-sm mb-4 h-100">
+            <div class="card-header py-3 bg-white border-0 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-dark">Sales Overview (Last 30 Days)</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-area" style="height: 300px; position: relative;">
+                    <canvas id="salesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow-sm mb-4 h-100">
+            <div class="card-header py-3 bg-white border-0">
+                <h6 class="m-0 fw-bold text-danger"><i class="fas fa-bell me-2"></i>Low Stock Items</h6>
+            </div>
+            <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                {% if low_stock_products %}
+                    <ul class="list-group list-group-flush">
+                    {% for p in low_stock_products %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-2 py-3 border-bottom border-light">
+                            <div class="fw-medium text-dark">{{ p.name }}</div>
+                            <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-2 fw-bold">{{ p.quantity }} left</span>
+                        </li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="text-center text-muted mt-5 py-4">
+                        <div class="bg-success bg-opacity-10 p-4 rounded-circle d-inline-block mb-3">
+                            <i class="fas fa-check-circle fa-4x text-success"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark">All Good!</h5>
+                        <p>Stock levels are optimal.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="row mt-2">
+    <div class="col-12">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header py-4 bg-white border-0 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-dark">Recent Sales / Orders</h6>
+                <a href="{{ url_for('orders.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body px-4 pt-0">
+                <div class="table-responsive">
+                    <table class="table table-custom text-nowrap">
+                        <thead class="bg-light rounded text-muted">
+                            <tr>
+                                <th class="rounded-start">Sl No / ID</th>
+                                <th>Date</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th class="text-end rounded-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><span class="fw-bold text-dark">#{{ order.id }}</span></td>
+                                <td class="text-muted">{{ order.date.strftime('%b %d, %Y • %H:%M') }}</td>
+                                <td><span class="fw-bold text-dark">${{ "%.2f"|format(order.total_amount) }}</span></td>
+                                <td>
+                                    {% if order.status == 'Completed' %}
+                                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">Completed</span>
+                                    {% elif order.status == 'Pending' %}
+                                        <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('orders.view', id=order.id) }}" class="btn btn-sm btn-light text-primary fw-bold shadow-sm"><i class="fas fa-eye me-1"></i> View</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                                    <p>No recent orders found.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    fetch("{{ url_for('reports.sales_data') }}")
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // Gradient fill
+            let gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(67, 97, 238, 0.2)');
+            gradient.addColorStop(1, 'rgba(67, 97, 238, 0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Sales Revenue',
+                        data: data.data,
+                        backgroundColor: gradient,
+                        borderColor: '#4361ee',
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#4361ee',
+                        pointHoverBackgroundColor: '#4361ee',
+                        pointHoverBorderColor: '#fff',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { 
+                            grid: { display: false, drawBorder: false },
+                            ticks: { font: { family: 'Inter' } }
+                        },
+                        y: { 
+                            grid: { color: 'rgba(0,0,0,0.03)', drawBorder: false, borderDash: [5, 5] },
+                            beginAtZero: true,
+                            ticks: { 
+                                font: { family: 'Inter' },
+                                padding: 10,
+                                callback: function(value) { return '$' + value; }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index',
+                    },
+                }
+            });
+        })
+        .catch(err => console.log('Error fetching chart data: ', err));
+});
+</script>
+{% endblock %}

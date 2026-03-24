@@ -1,0 +1,37 @@
+/* Custom styles to complement bootstrap and the inline <style> block from base.html */
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: #f1f1f1; 
+}
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1; 
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8; 
+}
+
+/* Utilities */
+.w-15 {
+    width: 15px;
+    display: inline-block;
+    text-align: center;
+}
+
+.fade-hover {
+    transition: opacity 0.2s;
+}
+.fade-hover:hover {
+    opacity: 0.8;
+}
+
+/* Custom form focuses */
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 0.25rem rgba(67, 97, 238, 0.25);
+    border-color: #4361ee !important;
+}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block page_title %}Add Supplier{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-xl-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" action="{{ url_for('suppliers.add') }}">
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Supplier Name *</label>
+                            <input type="text" class="form-control form-control-lg bg-light border-0" name="name" required placeholder="Acme Corp">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold text-muted small text-uppercase">Phone Number</label>
+                            <input type="text" class="form-control form-control-lg bg-light border-0" name="phone" placeholder="+1 (555) 000-0000">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Email Address</label>
+                        <input type="email" class="form-control form-control-lg bg-light border-0" name="email" placeholder="contact@acme.com">
+                    </div>
+                    <div class="mb-5">
+                        <label class="form-label fw-bold text-muted small text-uppercase">Physical Address</label>
+                        <textarea class="form-control bg-light border-0" name="address" rows="3" placeholder="123 Supplier Street..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg px-4 fw-bold shadow-sm"><i class="fas fa-save me-1"></i> Save Supplier</button>
+                    <a href="{{ url_for('suppliers.index') }}" class="btn btn-light btn-lg px-4 ms-2 fw-medium text-muted">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
